@@ -32,9 +32,17 @@ const lasta = () => { try { return JSON.parse(localStorage.getItem('kollen-lasta
 function inkorg(spelen) {
   const post = spelen.flatMap((s) => (klart[s.id]?.post || []).map((m) => ({ ...m, spel: s }))).sort((a, b) => b.tid - a.tid), nya = spelen.reduce((n, s) => n + olast(s), 0), gor = (m) => { const r = el('div', 'brev' + (m.tid > (lasta()[m.spel.id] || 0) ? ' ny' : '')), h = el('div', 'huvud'); r.style.setProperty('--a', m.spel.accent); h.append(el('b', '', m.namn || 'Utan namn'), el('time', '', (spelen.length > 1 ? m.spel.namn + ' · ' : '') + sedan(m.tid, nu))); r.append(h, el('p', '', m.text)); return r; };
   const p = panel('Meddelanden', nya ? `${nya} nya` : String(post.length || ''), post.length ? lista(post, 4, gor) : el('p', 'dagtext', 'Inga meddelanden än.'));
-  if (nya) { const k = el('button', 'mer', 'Markera som lästa'); k.onclick = () => { const l = lasta(); for (const s of spelen) l[s.id] = Math.max(l[s.id] || 0, ...(klart[s.id]?.post || []).map((m) => m.tid)); localStorage.setItem('kollen-lasta', JSON.stringify(l)); prickar(); rita(); }; p.append(k); } return p;
+  return p;
 }
-function prickar() { [...$('flikar').querySelectorAll('button')].forEach((k, i) => k.classList.toggle('post', FLIKAR[i] !== ALLA && olast(FLIKAR[i]) > 0)); }
+// Larmet ligger överst i alla flikar tills meddelandena är markerade som lästa.
+function larma() {
+  const nya = SPEL.flatMap((s) => (klart[s.id]?.post || []).filter((m) => m.tid > (lasta()[s.id] || 0)).map((m) => ({ ...m, spel: s }))).sort((a, b) => b.tid - a.tid), l = $('larm'), forr = l.childElementCount; l.hidden = !nya.length; document.title = (nya.length ? `(${nya.length}) ` : '') + 'Spelkollen';
+  try { nya.length ? navigator.setAppBadge?.(nya.length)?.catch(() => {}) : navigator.clearAppBadge?.()?.catch(() => {}); } catch { /* siffran på ikonen finns inte överallt */ }
+  if (!nya.length) return l.replaceChildren(); const h = el('div', 'larmhuvud'), i = el('i', '', nya.length), k = el('button', 'knapp', 'Jag har läst'); h.append(i, el('b', '', nya.length === 1 ? 'Nytt meddelande' : 'Nya meddelanden')); k.onclick = markera;
+  l.replaceChildren(h, ...nya.slice(0, 5).map((m) => { const r = el('div', 'larmbrev'); r.append(el('span', '', `${m.namn || 'Utan namn'} · ${m.spel.namn} · ${sedan(m.tid, nu)}`), el('p', '', m.text)); return r; }), ...(nya.length > 5 ? [el('p', 'larmfler', `och ${nya.length - 5} till, längre ner`)] : []), k); if (!forr) scrollTo({ top: 0, behavior: 'smooth' });
+}
+function markera() { const l = lasta(); for (const s of SPEL) l[s.id] = Math.max(l[s.id] || 0, ...(klart[s.id]?.post || []).map((m) => m.tid)); localStorage.setItem('kollen-lasta', JSON.stringify(l)); prickar(); rita(); }
+function prickar() { larma(); [...$('flikar').querySelectorAll('button')].forEach((k, i) => k.classList.toggle('post', FLIKAR[i] !== ALLA && olast(FLIKAR[i]) > 0)); }
 function nekad(spel, uid) { const p = panel('Ingen tillgång än', spel.namn), id = el('code', '', uid), k = el('button', 'knapp', 'Kopiera id'); k.onclick = async () => { try { await navigator.clipboard.writeText(`${spel.id}: ${uid}`); k.textContent = 'Kopierat'; } catch { getSelection().selectAllChildren(id); } }; p.append(el('p', 'dagtext', 'Skicka det här id:t till Claude, så öppnas siffrorna på den här enheten.'), id, k); return p; }
 
 function spelvy(spel) {
@@ -64,5 +72,6 @@ async function uppdatera() {
 FLIKAR.forEach((f) => { const k = el('button', '', f.namn); k.setAttribute('role', 'tab'); k.prepend(marke(f, 26)); k.onclick = () => byt(f); $('flikar').append(k); });
 $('flikar').onkeydown = (e) => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d) { byt(FLIKAR[(FLIKAR.indexOf(vald) + d + FLIKAR.length) % FLIKAR.length]); $('flikar').querySelector('[aria-selected=true]').focus(); } };
 { let x0, y0; const m = $('innehall'); m.addEventListener('touchstart', (e) => { x0 = e.target.closest('.diagram') ? null : e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true }); m.addEventListener('touchend', (e) => { if (x0 == null) return; const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0; if (Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 2) { const f = FLIKAR[FLIKAR.indexOf(vald) - Math.sign(dx)]; if (f) byt(f); } }, { passive: true }); }
-$('uppdatera').onclick = uppdatera; let bredd = innerWidth; addEventListener('resize', () => { if (innerWidth !== bredd) { bredd = innerWidth; byt(vald, true); } });
+$('uppdatera').onclick = uppdatera; document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && Date.now() - nu > 30000) uppdatera(); }); setInterval(() => { if (document.visibilityState === 'visible') uppdatera(); }, 3 * 60000); // håller siffrorna färska
+ let bredd = innerWidth; addEventListener('resize', () => { if (innerWidth !== bredd) { bredd = innerWidth; byt(vald, true); } });
 byt(vald, true); uppdatera();

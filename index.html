@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://www.gstatic.com/firebasejs/; connect-src 'self' https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://*.firebasedatabase.app wss://*.firebasedatabase.app; img-src 'self' data:; style-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="theme-color" content="#0f0f16">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -17,6 +19,7 @@
 <div class="sida">
   <header><div><h1>Spelkollen</h1><p id="hamtad">Hämtar …</p></div><button id="uppdatera" aria-label="Uppdatera"><svg viewBox="0 0 24 24"><path d="M20 11.500a8 8 0 1 0-2.300 6.200M20 5v6.500h-6.500"/></svg></button></header>
   <div class="flikyta"><div id="flikar" role="tablist" aria-label="Välj spel"><i id="markor"></i></div></div>
+  <div id="larm" role="alert" hidden></div>
   <main id="innehall"></main>
   <footer>Made by: David Hefner</footer>
 </div>

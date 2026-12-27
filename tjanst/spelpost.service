@@ -1,0 +1,14 @@
+[Unit]
+Description=Spelpost: notis till Davids mobil när någon skriver i spelen
+After=network-online.target
+
+[Service]
+ExecStart=/usr/bin/env node --max-old-space-size=64 %h/projekt/spelkollen/tjanst/spelpost.js
+Restart=on-failure
+RestartSec=30
+MemoryMax=150M
+Nice=10
+NoNewPrivileges=yes
+
+[Install]
+WantedBy=default.target
