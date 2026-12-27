@@ -23,7 +23,8 @@ async function skicka() { // samlar det som kommit och skickar när spärren til
   timer = 0; const n = notistext(h.vantar); if (!n) return;
   if (!farSkicka(h.logg, Date.now())) { timer = setTimeout(skicka, PAUS); return; }
   const skickat = { ...h.vantar }; h.logg = [...h.logg.filter((t) => t > Date.now() - 864e5), Date.now()];
-  try { await notis.skicka({ ...n, lank: SIDA, prioritet: 'hog' }); for (const [s, a] of Object.entries(skickat)) h.vantar[s] -= a; console.log('notis skickad:', n.titel); } catch (e) { console.log('notis misslyckades:', e.message); timer = setTimeout(skicka, 60000); }
+  try { const svar = await notis.skicka({ ...n, lank: { url: SIDA, titel: 'Öppna Spelkollen' }, prioritet: 'hog' }); if (!svar?.skickad) throw new Error(svar?.orsak || svar?.fel || 'inte skickad'); // annars skulle meddelandet räknas som aviserat
+    for (const [s, a] of Object.entries(skickat)) h.vantar[s] -= a; console.log('notis skickad:', n.titel); } catch (e) { console.log('notis misslyckades:', e.message); timer = setTimeout(skicka, PAUS); }
   spara();
 }
 function nya(namn, vag, v) {
