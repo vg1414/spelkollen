@@ -4,3 +4,4 @@
 - Första versionen: flikar för alla spel, Hörnsten och Passbit.
 - Notisen om nya meddelanden öppnar Spelkollen, och skickas om ifall den inte gick fram.
 - Egen ikon: ett förstoringsglas över ett stigande diagram.
+- Meddelanden kan tas bort, ett i taget eller alla på en gång.

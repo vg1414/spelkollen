@@ -1,6 +1,6 @@
 // Flikarna, siffrorna och listorna.
 import { SPEL, sedan } from './spelen.js';
-import { hamta } from './data.js';
+import { hamta, radera } from './data.js';
 import { duk, ritaGlas, sprite } from './glas.js';
 import { satt } from './bakgrund.js';
 import { diagram } from './diagram.js';
@@ -30,9 +30,9 @@ function varldar(d) { // Passbits Resan: varje världs egen form, ju fler spelar
 // Meddelanden från spelarna. Vilka som är lästa sparas bara på den här enheten.
 const lasta = () => { try { return JSON.parse(localStorage.getItem('kollen-lasta')) || {}; } catch { return {}; } }, olast = (s) => (klart[s.id]?.post || []).filter((m) => m.tid > (lasta()[s.id] || 0)).length;
 function inkorg(spelen) {
-  const post = spelen.flatMap((s) => (klart[s.id]?.post || []).map((m) => ({ ...m, spel: s }))).sort((a, b) => b.tid - a.tid), nya = spelen.reduce((n, s) => n + olast(s), 0), gor = (m) => { const r = el('div', 'brev' + (m.tid > (lasta()[m.spel.id] || 0) ? ' ny' : '')), h = el('div', 'huvud'); r.style.setProperty('--a', m.spel.accent); h.append(el('b', '', m.namn || 'Utan namn'), el('time', '', (spelen.length > 1 ? m.spel.namn + ' · ' : '') + sedan(m.tid, nu))); r.append(h, el('p', '', m.text)); return r; };
+  const post = spelen.flatMap((s) => (klart[s.id]?.post || []).map((m) => ({ ...m, spel: s }))).sort((a, b) => b.tid - a.tid), nya = spelen.reduce((n, s) => n + olast(s), 0), gor = (m) => { const r = el('div', 'brev' + (m.tid > (lasta()[m.spel.id] || 0) ? ' ny' : '')), h = el('div', 'huvud'); r.style.setProperty('--a', m.spel.accent); h.append(el('b', '', m.namn || 'Utan namn'), el('time', '', (spelen.length > 1 ? m.spel.namn + ' · ' : '') + sedan(m.tid, nu))); const x = el('button', 'kryss', '×'); x.setAttribute('aria-label', 'Ta bort meddelandet'); x.onclick = () => taBort([m]); h.append(x); r.append(h, el('p', '', m.text)); return r; };
   const p = panel('Meddelanden', nya ? `${nya} nya` : String(post.length || ''), post.length ? lista(post, 4, gor) : el('p', 'dagtext', 'Inga meddelanden än.'));
-  return p;
+  if (post.length > 1) { const k = el('button', 'mer', 'Rensa alla'); k.onclick = () => taBort(post); p.append(k); } return p;
 }
 // Larmet ligger överst i alla flikar tills meddelandena är markerade som lästa.
 function larma() {
@@ -42,6 +42,17 @@ function larma() {
   l.replaceChildren(h, ...nya.slice(0, 5).map((m) => { const r = el('div', 'larmbrev'); r.append(el('span', '', `${m.namn || 'Utan namn'} · ${m.spel.namn} · ${sedan(m.tid, nu)}`), el('p', '', m.text)); return r; }), ...(nya.length > 5 ? [el('p', 'larmfler', `och ${nya.length - 5} till, längre ner`)] : []), k); if (!forr) scrollTo({ top: 0, behavior: 'smooth' });
 }
 function markera() { const l = lasta(); for (const s of SPEL) l[s.id] = Math.max(l[s.id] || 0, ...(klart[s.id]?.post || []).map((m) => m.tid)); localStorage.setItem('kollen-lasta', JSON.stringify(l)); prickar(); rita(); }
+// Frågar alltid först. Det som tas bort går inte att få tillbaka.
+function taBort(post) {
+  const d = $('fraga'), ett = post.length === 1; $('fragaRubrik').textContent = ett ? 'Ta bort meddelandet?' : `Ta bort alla ${post.length} meddelanden?`; $('fragaText').textContent = ett ? `Från ${post[0].namn || 'någon utan namn'} i ${post[0].spel.namn}. Det går inte att ångra.` : 'De försvinner för alltid. Det går inte att ångra.';
+  $('fragaNej').onclick = () => d.close(); d.onclick = (e) => { if (e.target === d) d.close(); };
+  $('fragaJa').onclick = async () => {
+    $('fragaJa').disabled = true;
+    try { for (const s of SPEL) { const ids = post.filter((m) => m.spel === s).map((m) => m.id); if (!ids.length) continue; await radera(s, ids); klart[s.id].post = klart[s.id].post.filter((m) => !ids.includes(m.id)); } d.close(); } catch (e) { $('fragaText').textContent = /permission/i.test(e.message + e.code) ? 'Databasen sa nej. Enheten är inte godkänd för att ta bort.' : 'Det gick inte. Kolla nätet och försök igen.'; }
+    $('fragaJa').disabled = false; prickar(); rita();
+  };
+  d.showModal(); $('fragaNej').focus();
+}
 function prickar() { larma(); [...$('flikar').querySelectorAll('button')].forEach((k, i) => k.classList.toggle('post', FLIKAR[i] !== ALLA && olast(FLIKAR[i]) > 0)); }
 function nekad(spel, uid) { const p = panel('Ingen tillgång än', spel.namn), id = el('code', '', uid), k = el('button', 'knapp', 'Kopiera id'); k.onclick = async () => { try { await navigator.clipboard.writeText(`${spel.id}: ${uid}`); k.textContent = 'Kopierat'; } catch { getSelection().selectAllChildren(id); } }; p.append(el('p', 'dagtext', 'Skicka det här id:t till Claude, så öppnas siffrorna på den här enheten.'), id, k); return p; }
 

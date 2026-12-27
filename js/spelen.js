@@ -7,7 +7,7 @@ export function besokare({ besok, dagar }, nu) { // samma räknare i alla spel: 
   const b = poster(besok), idag = idagNr(nu), aktiva = (i) => Object.keys(dagar?.[idag - i] || {}), under = (n) => new Set(Array.from({ length: n }, (_, i) => aktiva(i)).flat()).size;
   return { har: b.length > 0, ids: b.map(([u]) => u), idag: under(1), vecka: under(7), nya: b.filter(([, q]) => q.forst > nu - 7 * D).length, app: b.filter(([, q]) => q.app).length, notis: b.filter(([, q]) => q.notis).length, perDag: Array.from({ length: 30 }, (_, i) => ({ d: idag - 29 + i, antal: aktiva(29 - i).length })) };
 }
-export const brev = (m) => poster(m).flatMap(([, l]) => poster(l).map(([, q]) => q)).filter((q) => q?.text && !String(q.namn || '').startsWith('§')).map((q) => ({ text: String(q.text).slice(0, 500), namn: String(q.namn || '').slice(0, 14), tid: +q.tid || 0 }));
+export const brev = (m) => poster(m).flatMap(([u, l]) => poster(l).map(([k, q]) => ({ ...q, id: `${u}/${k}` }))).filter((q) => q?.text && !String(q.namn || '').startsWith('§')).map((q) => ({ text: String(q.text).slice(0, 500), namn: String(q.namn || '').slice(0, 14), tid: +q.tid || 0, id: q.id }));
 export const SPEL = [
   { id: 'hornsten', namn: 'Hörnsten', adress: HEM + 'hornsten/', text: 'Bygg hörn mot hörn', las: ['besok', 'meddelanden', 'rum'], accent: '#86b6ff', ljus: '#2a3b5c', mork: '#101216',
     farger: [[134, 182, 255], [243, 176, 74], [244, 124, 107], [63, 205, 178]], former: [[[0, 0], [1, 0], [1, 1], [1, 2]], [[1, 0], [2, 0], [0, 1], [1, 1]], [[0, 0], [0, 1], [1, 1]], [[0, 0], [0, 1], [0, 2], [1, 1]]], marke: [[[[0, 0], [0, 1], [0, 2]], 0, 0, 0], [[[0, 0], [0, 1], [0, 2]], 2, 0, 1], [[[0, 0]], 1, 1, 2]],
