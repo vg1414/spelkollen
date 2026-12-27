@@ -25,4 +25,4 @@ Vanlig HTML, CSS och JavaScript utan byggsteg. Läser bara, ändrar ingenting.
 ## Test
 `node test/post.test.mjs` provar notisernas logik, `node test/kontakt.test.cjs <port> <bildmapp>` Skriv till David i båda spelen.
 
-Servera hela `~/projekt`. `node test/webb.test.cjs <port> <bildmapp>` med påhittade siffror (samma som med `?test` i adressen), `node test/ikon.cjs <port>` ritar ikonen.
+Servera hela `~/projekt`. `node test/webb.test.cjs <port> <bildmapp>` med påhittade siffror (samma som med `?test` i adressen), `node test/ikon.cjs` ritar ikonerna.
