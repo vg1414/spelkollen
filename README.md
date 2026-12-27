@@ -5,7 +5,7 @@ En gemensam översikt över Davids småspel: hur många som spelar, per dag och 
 ## Funktioner
 - Flikar: alla spel, Hörnsten och Passbit. Byt med tryck, svep eller piltangenter.
 - Spelare totalt, idag och senaste veckan, nya spelare, hemskärm och notiser. Diagram av glasbitar, 30 dagar (14 i mobilen).
-- Meddelanden som spelarna har skickat från spelen (`meddelanden/<spelare>/<dagnummer>`), med prick på fliken tills de är markerade som lästa.
+- Meddelanden som spelarna har skickat från spelen (`meddelanden/<spelare>/<dagnummer>-<0–4>`), med prick på fliken tills de är markerade som lästa.
 - Pågående partier och matcher, och hur långt spelarna har kommit i Passbits Resan.
 
 ## Teknik
