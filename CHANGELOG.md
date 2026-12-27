@@ -5,3 +5,4 @@
 - Notisen om nya meddelanden öppnar Spelkollen, och skickas om ifall den inte gick fram.
 - Egen ikon: ett förstoringsglas över ett stigande diagram.
 - Meddelanden kan tas bort, ett i taget eller alla på en gång.
+- Passbit: nivåer och världar efter nivå 100 visas, om någon har kommit dit.
