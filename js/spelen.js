@@ -29,7 +29,7 @@ export const SPEL = [
     async bygg(data, nu) {
       const [A, R] = await Promise.all([import(HEM + 'passbit/js/adminlogik.js'), import(HEM + 'passbit/js/resa.js')]), b = A.bygg(data, nu), s = Object.fromEntries(b.siffror), v = besokare(data, nu);
       return { total: s['Spelare totalt'], idag: s.Idag, perDag: b.perDag, post: brev(data.meddelanden), rubrik: 'Matcher', rader: b.matcher.map((m) => ({ ...m, tid: m.skapad })), spelare: b.spelare.map((p) => ({ namn: p.namn, tid: p.senast, under: p.niva ? `Resan nivå ${p.niva}` : '' })),
-        siffror: [...b.siffror.filter(([t]) => t !== 'Spelare totalt'), ['Pågående matcher', b.matcher.filter((m) => m.del === 'pagar').length]], varldar: b.varldar.map((q, i) => ({ ...q, form: R.varldsform(q.nr ?? i), ljus: R.VARLDAR[(q.nr ?? i) % 10].ljus })), resanStartad: b.resanStartad };
+        siffror: [...b.siffror.filter(([t]) => t !== 'Spelare totalt'), ['Pågående matcher', b.matcher.filter((m) => m.del === 'pagar').length]], varldar: b.varldar.map((q, i) => ({ ...q, form: R.varldsform(q.nr ?? i), ljus: R.infoFor(q.nr ?? i).ljus })), resanStartad: b.resanStartad };
     } },
 ];
 export function sedan(ms, nu) { const m = Math.max(0, Math.round((nu - ms) / 6e4)); if (!ms) return ''; if (m < 1) return 'nyss'; if (m < 60) return `${m} min sedan`; const t = Math.round(m / 60); if (t < 24) return `${t} tim sedan`; const d = Math.round(t / 24); return d === 1 ? 'igår' : `${d} dagar sedan`; }
